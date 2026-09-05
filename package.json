@@ -1,0 +1,55 @@
+{
+  "name": "@titenkov/lichess-mcp",
+  "version": "0.0.0",
+  "description": "MCP server for your Lichess account: browse games, analyse positions and review your play",
+  "license": "GPL-3.0-or-later",
+  "author": "Pavel Titenkov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/titenkov/lichess-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "lichess",
+    "chess",
+    "stockfish"
+  ],
+  "type": "module",
+  "bin": {
+    "lichess-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsdown"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "chessops": "^0.15.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "stockfish": "19",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
