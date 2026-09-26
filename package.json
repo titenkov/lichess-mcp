@@ -17,7 +17,7 @@
   ],
   "type": "module",
   "bin": {
-    "lichess-mcp": "dist/cli.js"
+    "lichess-mcp": "./dist/cli.mjs"
   },
   "files": [
     "dist"
