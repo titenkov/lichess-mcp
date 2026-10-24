@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PERFS } from "../../lichess/game.ts";
 import { path } from "../../lichess/path.ts";
+import { isoDate } from "../format.ts";
 import { defineTool, optionalUsername, resolveUsername } from "../tool.ts";
 
 const Perf = z.object({
@@ -138,10 +139,6 @@ const getRatingHistory = defineTool({
 });
 
 export const accountTools = [getProfile, getPerformance, getRatingHistory];
-
-function isoDate(timestamp: number | undefined): string | undefined {
-  return timestamp === undefined ? undefined : new Date(timestamp).toISOString();
-}
 
 /** Lichess counts months from zero. */
 function toDate(year: number, month: number, day: number): string {

@@ -2,5 +2,12 @@ import type { Tool } from "../tool.ts";
 import { accountTools } from "./account.ts";
 import { analysisTools } from "./analysis.ts";
 import { gameTools } from "./games.ts";
+import { playerTools } from "./players.ts";
 
-export const tools: readonly Tool[] = [...accountTools, ...gameTools, ...analysisTools];
+export const tools: readonly Tool[] = [
+  ...accountTools,
+  ...gameTools,
+  ...analysisTools,
+
+  ...playerTools,
+];
