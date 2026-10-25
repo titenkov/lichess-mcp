@@ -1,0 +1,32 @@
+import { describe, expect, it, vi } from "vitest";
+import { LichessClient } from "../../src/lichess/client.ts";
+import { connect } from "../support.ts";
+
+const WRITES = ["add_player_note", "import_game", "set_following"];
+
+describe("server", () => {
+  it("offers a small set of tools and marks the ones that write", async () => {
+    const { client } = await connect({});
+    const { tools } = await client.listTools();
+    const writes = tools.filter((tool) => !tool.annotations?.readOnlyHint).map(({ name }) => name);
+    expect(writes.sort()).toEqual(WRITES);
+    expect(tools.length).toBeLessThanOrEqual(20);
+    // Every tool costs context in every conversation.
+    expect(JSON.stringify(tools).length).toBeLessThan(16_000);
+  });
+
+  it("leaves the writing tools out when writes are not allowed", async () => {
+    const { client } = await connect({ allowWrites: false });
+    const names = (await client.listTools()).tools.map(({ name }) => name);
+    for (const name of WRITES) expect(names).not.toContain(name);
+  });
+
+  it("keeps the details of a bug out of the conversation", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const lichess = new LichessClient();
+    lichess.json = () => Promise.reject(new Error("secret detail"));
+    const { call } = await connect({ lichess });
+    await expect(call("get_profile")).rejects.toThrow("Something went wrong");
+    expect(log).toHaveBeenCalledOnce();
+  });
+});
