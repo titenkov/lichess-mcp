@@ -1,6 +1,6 @@
 {
   "name": "@titenkov/lichess-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for your Lichess account: browse games, analyse positions and review your play",
   "license": "GPL-3.0-or-later",
   "author": "Pavel Titenkov",
