@@ -1,0 +1,59 @@
+import { z } from "zod";
+import { path } from "../../lichess/path.ts";
+import { isoDate } from "../format.ts";
+import { defineTool, optionalUsername, resolveUsername, ToolError } from "../tool.ts";
+
+/** Big studies would otherwise fill the model's whole context. */
+const MAX_PGN_LENGTH = 60_000;
+
+const Study = z.object({ id: z.string(), name: z.string(), updatedAt: z.number() });
+
+const listStudies = defineTool({
+  name: "list_studies",
+  title: "List studies",
+  description:
+    "List a player's studies. Private and unlisted ones are only included for the connected account.",
+  access: "read",
+  input: z.object({
+    username: optionalUsername,
+    max: z.int().min(1).max(200).default(50),
+  }),
+  async run({ username, max }, context) {
+    const name = await resolveUsername(username, context);
+    const studies = await context.lichess.ndjson(path`/api/study/by/${name}`, Study, max);
+    return {
+      username: name,
+      studies: studies.map(({ id, name, updatedAt }) => ({
+        id,
+        name,
+        url: `https://lichess.org/study/${id}`,
+        updatedAt: isoDate(updatedAt),
+      })),
+    };
+  },
+});
+
+const getStudy = defineTool({
+  name: "get_study",
+  title: "Get study",
+  description: "Get a study, or one chapter of it, as PGN with comments and variations.",
+  access: "read",
+  input: z.object({
+    study: z.string().describe("Study ID or link. A link to a chapter gets that chapter only."),
+  }),
+  async run({ study }, { lichess }) {
+    const [, id, chapter] =
+      /^(?:(?:https?:\/\/)?lichess\.org\/study\/)?(\w{8})(?:\/(\w{8}))?(?:[/?#].*)?$/.exec(
+        study.trim(),
+      ) ?? [];
+    if (!id) throw new ToolError(`"${study}" is not a Lichess study ID or link.`);
+
+    const pgn = await lichess.pgn(
+      chapter ? path`/api/study/${id}/${chapter}.pgn` : path`/api/study/${id}.pgn`,
+    );
+    if (pgn.length <= MAX_PGN_LENGTH) return pgn;
+    return `${pgn.slice(0, MAX_PGN_LENGTH)}\n\n[Cut off: the study is ${pgn.length} characters long. Ask for single chapters instead.]`;
+  },
+});
+
+export const studyTools = [listStudies, getStudy];
