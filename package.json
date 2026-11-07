@@ -27,9 +27,11 @@
   },
   "scripts": {
     "check": "biome check .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "vitest run",
-    "build": "tsdown"
+    "build": "tsdown",
+    "dev": "wrangler dev --var ORIGIN:http://localhost:8787",
+    "deploy": "wrangler deploy"
   },
   "publishConfig": {
     "access": "public"
@@ -43,6 +45,7 @@
     "@biomejs/biome": "^2.6.12",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
