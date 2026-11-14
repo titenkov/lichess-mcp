@@ -19,7 +19,7 @@ export function errorFromStatus(status: number, hasToken: boolean): LichessError
         "unauthenticated",
         hasToken
           ? "Lichess rejected the access token. It may have expired or been revoked: connect the account again."
-          : "This needs a Lichess account. Connect one, or set LICHESS_TOKEN when running locally.",
+          : "This needs a Lichess account. Connect one or set LICHESS_TOKEN when running locally.",
       );
     case 403:
       return new LichessError(

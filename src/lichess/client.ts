@@ -26,7 +26,7 @@ const TIMEOUT_MS = 30_000;
 const RATE_LIMIT_PAUSE_MS = 60_000;
 
 /**
- * Talks to the Lichess HTTP API by its house rules: one request at a time, and a full minute of
+ * Talks to the Lichess HTTP API by its house rules: one request at a time and a full minute of
  * silence after a 429. Nothing is retried, so a write can never happen twice.
  */
 export class LichessClient {

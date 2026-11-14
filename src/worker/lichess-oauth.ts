@@ -5,7 +5,7 @@ const SITE = "https://lichess.org";
 
 const Token = z.object({ access_token: z.string() });
 
-/** Lichess doesn't register OAuth clients. Any unique name will do, and it is shown to the user. */
+/** Lichess doesn't register OAuth clients. Any unique name will do. The user gets to see it. */
 export interface OAuthClient {
   id: string;
   redirectUri: string;
@@ -28,7 +28,7 @@ export async function authorizeUrl(
   return url.href;
 }
 
-/** Swaps the code from the redirect for an access token, or returns undefined if it is refused. */
+/** Swaps the code from the redirect for an access token or returns undefined if it is refused. */
 export async function exchangeCode(
   client: OAuthClient,
   { code, verifier }: { code: string; verifier: string },

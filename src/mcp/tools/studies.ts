@@ -36,7 +36,7 @@ const listStudies = defineTool({
 const getStudy = defineTool({
   name: "get_study",
   title: "Get study",
-  description: "Get a study, or one chapter of it, as PGN with comments and variations.",
+  description: "Get a study or a single chapter as PGN with comments and variations.",
   access: "read",
   input: z.object({
     study: z.string().describe("Study ID or link. A link to a chapter gets that chapter only."),

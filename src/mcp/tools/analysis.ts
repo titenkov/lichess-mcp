@@ -104,7 +104,7 @@ const evaluatePosition = defineTool({
       (await fromEngine(position, lines, context.engine));
     if (!evaluation) {
       throw new ToolError(
-        `Lichess has no stored evaluation for this position. Open ${about.url} to analyse it in the browser, or run lichess-mcp locally, where it comes with Stockfish.`,
+        `Lichess has no stored evaluation for this position. Open ${about.url} to analyse it in the browser. When run locally, lichess-mcp comes with its own Stockfish.`,
       );
     }
     return { ...about, ...evaluation };
@@ -163,7 +163,7 @@ const analyzeGame = defineTool({
   name: "analyze_game",
   title: "Analyze game",
   description:
-    "Review a finished game: accuracy of both players and every inaccuracy, mistake and blunder with a better line. Uses the computer analysis stored on Lichess, or a local Stockfish if there is none.",
+    "Review a finished game: accuracy of both players and every inaccuracy, mistake and blunder with a better line. Uses the computer analysis stored on Lichess. Without one it needs a local Stockfish.",
   access: "read",
   input: z.object({ game: gameId }),
   async run({ game: reference }, { lichess, engine }) {
@@ -175,7 +175,7 @@ const analyzeGame = defineTool({
     });
     if (isOngoing(game)) throw new ToolError("This game is still being played.");
     if (game.variant !== "standard" && game.variant !== "fromPosition") {
-      throw new ToolError(`Only standard chess can be analysed, and this game is ${game.variant}.`);
+      throw new ToolError(`This game is ${game.variant}. Only standard chess can be analysed.`);
     }
 
     const moves = game.moves ? game.moves.split(" ") : [];

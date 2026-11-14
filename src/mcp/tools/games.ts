@@ -30,7 +30,7 @@ const OngoingGames = z.object({
 
 export const gameId = z.string().describe("Game ID or lichess.org link");
 
-/** Reads a game ID given by the model, or explains what is wrong with it. */
+/** Reads a game ID given by the model or explains what is wrong with it. */
 export function requireGameId(text: string): string {
   const id = parseGameId(text);
   if (!id) throw new ToolError(`"${text}" is not a Lichess game ID or link.`);

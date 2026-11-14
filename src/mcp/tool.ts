@@ -20,7 +20,7 @@ export interface Tool {
 
 interface ToolDefinition<Input extends z.ZodObject> extends Omit<Tool, "input" | "run"> {
   input: Input;
-  /** Returns text as it is, or data that will be sent as JSON. */
+  /** Returns text as it is or data to send as JSON. */
   run(args: z.output<Input>, context: ToolContext): Promise<unknown>;
 }
 
@@ -43,7 +43,7 @@ export const optionalUsername = Username.optional().describe(
   "Lichess username. Leave out for the connected account.",
 );
 
-/** The given username, or the connected account's. */
+/** The given username or else the connected account's. */
 export async function resolveUsername(
   given: string | undefined,
   { lichess }: ToolContext,

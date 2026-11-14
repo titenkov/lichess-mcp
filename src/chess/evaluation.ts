@@ -1,4 +1,4 @@
-/** An evaluation from White's point of view: centipawns, or moves until mate. */
+/** An evaluation from White's point of view, in centipawns or moves until mate. */
 export type Score = { cp: number } | { mate: number };
 
 export type Judgment = "inaccuracy" | "mistake" | "blunder";
@@ -40,7 +40,7 @@ export function moveAccuracy(loss: number): number {
 
 /**
  * Combines move accuracies into one figure per player, as Lichess does: moves played in volatile
- * stretches weigh more, and a harmonic mean keeps single disasters visible.
+ * stretches weigh more while a harmonic mean keeps single disasters visible.
  *
  * `wins` holds White's winning chances for the starting position and after every move.
  */

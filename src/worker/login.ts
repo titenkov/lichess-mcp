@@ -21,7 +21,7 @@ const Account = z.object({ id: z.string(), username: z.string() });
 
 /**
  * The pages around logging in. The user first agrees to give this app access, then logs in on
- * lichess.org, and the resulting Lichess token is stored inside the grant for the app.
+ * lichess.org. The resulting Lichess token is stored inside the grant for the app.
  */
 export const loginHandler = {
   async fetch(request: Request, env: Env): Promise<Response> {
