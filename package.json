@@ -31,7 +31,8 @@
     "test": "vitest run",
     "build": "tsdown",
     "dev": "wrangler dev --var ORIGIN:http://localhost:8787",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test:live": "vitest run --mode live --project live"
   },
   "publishConfig": {
     "access": "public"
@@ -54,5 +55,6 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
-  }
+  },
+  "packageManager": "pnpm@8.10.0"
 }
