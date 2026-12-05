@@ -30,7 +30,7 @@
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "vitest run",
     "build": "tsdown",
-    "dev": "wrangler dev --var ORIGIN:http://localhost:8787",
+    "dev": "wrangler dev --port 8787 --host localhost:8787 --var ORIGIN:http://localhost:8787",
     "deploy": "wrangler deploy",
     "test:live": "vitest run --mode live --project live"
   },
