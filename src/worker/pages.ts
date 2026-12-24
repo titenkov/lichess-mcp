@@ -1,14 +1,30 @@
 import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
+import { KNIGHT } from "./knight.ts";
 import { READ, WRITE } from "./scopes.ts";
 
 const STYLE = `
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 12vh auto; padding: 0 1.25rem; }
-  h1 { font-size: 1.4rem; line-height: 1.3; }
-  code { overflow-wrap: anywhere; }
-  label { display: block; margin: 1.25rem 0; }
-  button { font: inherit; padding: .5rem 1.25rem; margin-right: .5rem; border-radius: .4rem; border: 1px solid; cursor: pointer; }
-  button[value=approve] { background: #3a6ea5; border-color: #3a6ea5; color: #fff; }
+  :root { color-scheme: dark; --text: #f2f0e9; --muted: #b5b3a7; --line: #34332f; --accent: #d39a62; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 3rem 1.5rem; background: #0b0b0b; color: var(--muted); font: 1rem/1.6 system-ui, sans-serif; text-align: center; }
+  main { width: 100%; max-width: 32rem; }
+  svg { color: var(--accent); }
+  h1 { margin: 2rem 0 1rem; color: var(--text); font: 400 clamp(1.9rem, 6vw, 2.6rem)/1.2 ui-serif, "Iowan Old Style", Georgia, serif; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+  p { margin: 0 0 1rem; text-wrap: pretty; }
+  strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+  code { display: block; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--text); font: .95rem ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
+  ul { margin: 2rem 0; padding: 0; border: 1px solid var(--line); border-radius: .75rem; list-style: none; text-align: left; }
+  li { padding: 1rem 1.25rem; }
+  li + li { border-top: 1px solid var(--line); }
+  li strong { display: block; }
+  label { display: flex; gap: 1rem; align-items: center; justify-content: space-between; cursor: pointer; }
+  input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+  .warning { color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  button { flex: 1 1 10rem; padding: .8rem 1.25rem; border: 1px solid var(--line); border-radius: .6rem; background: none; color: var(--text); font: inherit; cursor: pointer; }
+  button[value=approve] { order: 1; border-color: var(--text); background: var(--text); color: #0b0b0b; font-weight: 500; }
+  button:hover { opacity: .85; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  footer { margin-top: 2.5rem; font-size: .85rem; opacity: .7; }
 `;
 
 export function homePage(endpoint: string): string {
@@ -30,24 +46,29 @@ export function errorPage(message: string): string {
 export function consentPage(details: ConsentDescription, handle: string): string {
   const name = escapeHtml(details.clientName);
   const publisher = details.clientDomain
-    ? `It is published by <strong>${escapeHtml(details.clientDomain)}</strong>.`
-    : "It registered itself, so its name is not verified.";
+    ? `Published by <strong>${escapeHtml(details.clientDomain)}</strong>.`
+    : "This app registered itself, so its name is not verified.";
   const local = details.redirectIsLoopback
-    ? "<p><strong>This gives access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>"
+    ? `<p class="warning">This gives access to an app on your computer. Continue only if you just started connecting from it.</p>`
     : "";
   return page(
     `Connect ${details.clientName} to Lichess`,
-    `<h1>Let ${name} use your Lichess account?</h1>
+    `<h1>Connect ${name} to your Lichess account</h1>
     <p>${publisher} Access goes to <strong>${escapeHtml(details.redirectHost)}</strong>.</p>
     ${local}
-    <p>It will be able to read your profile, games, studies, notes and the players you follow. It can't play moves, send messages or see your email address.</p>
     <form method="post">
       <input type="hidden" name="handle" value="${escapeHtml(handle)}">
       <input type="hidden" name="scope" value="${READ}">
-      <label><input type="checkbox" name="scope" value="${WRITE}"${details.scope.includes(WRITE) ? " checked" : ""}>
-        Also let it follow players, write private notes and import games</label>
-      <button name="decision" value="approve">Continue to Lichess</button>
-      <button name="decision" value="deny">Cancel</button>
+      <ul>
+        <li><strong>Read your account</strong> Profile, games, studies, notes and the players you follow</li>
+        <li><label><span><strong>Make small changes</strong> Follow players, write private notes and import games</span>
+          <input type="checkbox" name="scope" value="${WRITE}"${details.scope.includes(WRITE) ? " checked" : ""}></label></li>
+      </ul>
+      <p>It can't play moves, send messages or see your email address.</p>
+      <div class="actions">
+        <button name="decision" value="approve">Continue to Lichess</button>
+        <button name="decision" value="deny">Cancel</button>
+      </div>
     </form>`,
   );
 }
@@ -59,7 +80,11 @@ function page(title: string, body: string): string {
 <meta name="viewport" content="width=device-width">
 <title>${escapeHtml(title)}</title>
 <style>${STYLE}</style>
-<body>${body}</body>
+<body><main>
+${KNIGHT}
+${body}
+<footer>lichess-mcp is not affiliated with Lichess.</footer>
+</main></body>
 </html>`;
 }
 
