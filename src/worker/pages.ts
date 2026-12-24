@@ -61,6 +61,7 @@ export function consentPage(details: ConsentDescription, handle: string): string
       <input type="hidden" name="scope" value="${READ}">
       <ul>
         <li><strong>Read your account</strong> Profile, games, studies, notes and the players you follow</li>
+        <li><strong>Analyse chess</strong> Evaluations, openings and endgame tables from Lichess, but never for your ongoing games</li>
         <li><label><span><strong>Make small changes</strong> Follow players, write private notes and import games</span>
           <input type="checkbox" name="scope" value="${WRITE}"${details.scope.includes(WRITE) ? " checked" : ""}></label></li>
       </ul>
