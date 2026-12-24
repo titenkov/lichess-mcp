@@ -81,6 +81,16 @@ describe("login", () => {
     expect(await listTools(accessToken)).toContain("set_following");
   });
 
+  it("says where access goes and warns only about apps on the user's computer", async () => {
+    const cloud = await openConsent();
+    expect(cloud.page).toContain("<strong>app.example</strong>");
+    expect(cloud.page).not.toContain("app on your computer");
+
+    const local = await openConsent("Test app", "http://localhost:9999/callback");
+    expect(local.page).toContain("<strong>localhost</strong>");
+    expect(local.page).toContain("app on your computer");
+  });
+
   it("escapes the name an app gave itself", async () => {
     const { page } = await openConsent("<script>alert(1)</script>");
     expect(page).not.toContain("<script>");
@@ -120,13 +130,13 @@ describe("login", () => {
 
 // The steps an MCP client and a browser take.
 
-async function register(name = "Test app") {
+async function register(name = "Test app", redirectUri = REDIRECT_URI) {
   const response = await worker(`${ORIGIN}/oauth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       client_name: name,
-      redirect_uris: [REDIRECT_URI],
+      redirect_uris: [redirectUri],
       token_endpoint_auth_method: "none",
     }),
   });
@@ -146,9 +156,9 @@ function authorizeUrl(clientId: string, redirectUri = REDIRECT_URI): string {
   })}`;
 }
 
-async function openConsent(name?: string) {
-  const { clientId } = await register(name);
-  const url = authorizeUrl(clientId);
+async function openConsent(name?: string, redirectUri?: string) {
+  const { clientId } = await register(name, redirectUri);
+  const url = authorizeUrl(clientId, redirectUri);
   const response = await worker(url);
   expect(response.headers.get("x-frame-options")).toBe("DENY");
   const page = await response.text();

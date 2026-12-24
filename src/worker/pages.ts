@@ -2,6 +2,8 @@ import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
 import { KNIGHT } from "./knight.ts";
 import { READ, WRITE } from "./scopes.ts";
 
+const REPOSITORY = "https://github.com/titenkov/lichess-mcp";
+
 const STYLE = `
   :root { color-scheme: dark; --text: #f2f0e9; --muted: #b5b3a7; --line: #34332f; --accent: #d39a62; }
   * { box-sizing: border-box; }
@@ -25,6 +27,7 @@ const STYLE = `
   button:hover { opacity: .85; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   footer { margin-top: 2.5rem; font-size: .85rem; opacity: .7; }
+  footer a { color: inherit; }
 `;
 
 export function homePage(endpoint: string): string {
@@ -84,7 +87,7 @@ function page(title: string, body: string): string {
 <body><main>
 ${KNIGHT}
 ${body}
-<footer>lichess-mcp is not affiliated with Lichess.</footer>
+<footer><a href="${REPOSITORY}" target="_blank" rel="noopener">lichess-mcp</a> is not affiliated with Lichess.</footer>
 </main></body>
 </html>`;
 }
