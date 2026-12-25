@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="lichess-mcp: your Lichess account, in conversation">
+  <defs>
+    <linearGradient id="fade"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="board"><rect x="960" width="320" height="320" fill="url(#fade)"/></mask>
+    <clipPath id="card"><rect width="1280" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="320" fill="#0b0b0b"/>
+    <g fill="#d39a62" opacity=".28" mask="url(#board)"><rect x="1000" y="0" width="40" height="40"/><rect x="1080" y="0" width="40" height="40"/><rect x="1160" y="0" width="40" height="40"/><rect x="1240" y="0" width="40" height="40"/><rect x="960" y="40" width="40" height="40"/><rect x="1040" y="40" width="40" height="40"/><rect x="1120" y="40" width="40" height="40"/><rect x="1200" y="40" width="40" height="40"/><rect x="1000" y="80" width="40" height="40"/><rect x="1080" y="80" width="40" height="40"/><rect x="1160" y="80" width="40" height="40"/><rect x="1240" y="80" width="40" height="40"/><rect x="960" y="120" width="40" height="40"/><rect x="1040" y="120" width="40" height="40"/><rect x="1120" y="120" width="40" height="40"/><rect x="1200" y="120" width="40" height="40"/><rect x="1000" y="160" width="40" height="40"/><rect x="1080" y="160" width="40" height="40"/><rect x="1160" y="160" width="40" height="40"/><rect x="1240" y="160" width="40" height="40"/><rect x="960" y="200" width="40" height="40"/><rect x="1040" y="200" width="40" height="40"/><rect x="1120" y="200" width="40" height="40"/><rect x="1200" y="200" width="40" height="40"/><rect x="1000" y="240" width="40" height="40"/><rect x="1080" y="240" width="40" height="40"/><rect x="1160" y="240" width="40" height="40"/><rect x="1240" y="240" width="40" height="40"/><rect x="960" y="280" width="40" height="40"/><rect x="1040" y="280" width="40" height="40"/><rect x="1120" y="280" width="40" height="40"/><rect x="1200" y="280" width="40" height="40"/></g>
+    <path transform="translate(88 72) scale(11)" fill="#d39a62" shape-rendering="crispEdges" d="M5 0h1v1h-1zM8 0h1v1h-1zM5 1h5v1h-5zM4 2h7v1h-7zM3 3h3v1h-3zM7 3h5v1h-5zM2 4h10v1h-10zM1 5h12v1h-12zM0 6h13v1h-13zM0 7h4v1h-4zM5 7h8v1h-8zM1 8h2v1h-2zM4 8h9v1h-9zM3 9h9v1h-9zM2 10h9v1h-9zM2 11h8v1h-8zM2 12h9v1h-9zM1 14h11v1h-11zM0 15h13v1h-13z"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+      <text x="304" y="158" fill="#f2f0e9" font-size="76" font-weight="600">lichess-mcp</text>
+      <text x="308" y="214" fill="#b5b3a7" font-size="28">Your Lichess account, in conversation</text>
+    </g>
+  </g>
+</svg>
