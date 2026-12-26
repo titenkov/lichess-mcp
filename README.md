@@ -226,9 +226,9 @@ src/
 packaging/   desktop extension and MCP Registry entry
 ```
 
-Work happens on `main` in small [conventional commits](https://www.conventionalcommits.org). To release, run `npm version minor -m "chore(release): v%s"` and `git push --follow-tags`. CI tests the packed package on Linux and Windows. Then it publishes that same file to npm, attaches the desktop extension to the GitHub release and updates the MCP Registry.
+Work happens on `main` in small [conventional commits](https://www.conventionalcommits.org). To release, run `npm version minor -m "chore(release): v%s"` and `git push --follow-tags`. CI tests the packed package on Linux and Windows. Then it publishes that same file to npm, attaches the desktop extension to the GitHub release and updates the MCP Registry. The hosted server is deployed too. To deploy it without a release, run the Deploy workflow.
 
-To host your own copy, change the address in `wrangler.jsonc` and run `pnpm run deploy`.
+To host your own copy, change the address in `wrangler.jsonc` and run `pnpm run deploy`. To let CI do it, add the variable `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN` to your repository.
 
 ## 🙏 Credits
 
