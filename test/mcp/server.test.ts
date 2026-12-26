@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { LichessClient } from "../../src/lichess/client.ts";
 import { connect } from "../support.ts";
 
-const WRITES = ["add_player_note", "import_game", "set_following"];
+const WRITES = ["add_player_note", "create_training_study", "import_game", "set_following"];
 
 describe("server", () => {
   it("offers a small set of tools and marks the ones that write", async () => {

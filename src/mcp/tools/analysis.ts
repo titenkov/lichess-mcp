@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatScore, type Judgment, type Score } from "../../chess/evaluation.ts";
+import { formatScore, type Score } from "../../chess/evaluation.ts";
 import {
   countPieces,
   createPosition,
@@ -8,20 +8,18 @@ import {
   toBoard,
   toFen,
 } from "../../chess/position.ts";
-import { finalScore, type PositionEvaluation, replay, reviewGame } from "../../chess/review.ts";
+import { finalScore, replay, reviewGame } from "../../chess/review.ts";
 import type { Engine } from "../../engine/engine.ts";
 import type { LichessClient } from "../../lichess/client.ts";
 import { LichessError } from "../../lichess/errors.ts";
 import { Game, isOngoing, summarize } from "../../lichess/game.ts";
 import { path } from "../../lichess/path.ts";
+import { evaluateGame, toScore } from "../evaluate-game.ts";
 import { defineTool, type ToolContext, ToolError } from "../tool.ts";
 import { fetchOngoingGames, gameId, requireGameId } from "./games.ts";
 
-/** What Lichess assumes the starting position is worth. */
-const START_SCORE: Score = { cp: 15 };
 const TABLEBASE_PIECES = 7;
 const POSITION_TIME_MS = 2_000;
-const GAME_TIME_MS = 20_000;
 
 const CloudEval = z.object({
   depth: z.number(),
@@ -180,7 +178,13 @@ const analyzeGame = defineTool({
 
     const moves = game.moves ? game.moves.split(" ") : [];
     const positions = replay(moves, game.initialFen);
-    const { source, evaluations } = await evaluateGame(game, positions, engine);
+    const evaluated = await evaluateGame(game, positions, engine);
+    if (!evaluated) {
+      throw new ToolError(
+        `Lichess has no computer analysis of this game yet. Open ${summarize(game).url}, request one there and try again. When run locally, lichess-mcp can do it with its own Stockfish.`,
+      );
+    }
+    const { source, evaluations } = evaluated;
     const review = reviewGame(positions, moves, evaluations);
     return {
       ...summarize(game),
@@ -271,71 +275,6 @@ function describe(
       line: lineToSan(position, moves).slice(0, 10).join(" "),
     })),
   };
-}
-
-async function evaluateGame(
-  game: Game,
-  positions: readonly Position[],
-  engine: Engine | undefined,
-): Promise<{ source: string; evaluations: PositionEvaluation[] }> {
-  if (game.analysis) {
-    return { source: "Lichess", evaluations: fromStoredAnalysis(game.analysis, positions) };
-  }
-  if (!engine) {
-    throw new ToolError(
-      `Lichess has no computer analysis of this game yet. Open ${summarize(game).url}, request one there and try again. When run locally, lichess-mcp can do it with its own Stockfish.`,
-    );
-  }
-
-  const timeMs = Math.round(Math.min(200, Math.max(50, GAME_TIME_MS / positions.length)));
-  const evaluations: PositionEvaluation[] = [];
-  for (const position of positions) {
-    const final = finalScore(position);
-    if (final) {
-      evaluations.push({ score: final });
-      continue;
-    }
-    const { lines } = await engine.analyse(toFen(position), { timeMs });
-    const [best] = lines;
-    if (!best) throw new Error(`${engine.name} returned no line for ${toFen(position)}`);
-    evaluations.push({ score: best.score, bestLine: lineToSan(position, best.moves) });
-  }
-  return { source: engine.name, evaluations };
-}
-
-/**
- * Lichess stores an entry per move: the evaluation after it, plus a verdict and a better line when
- * it was bad. Those two are about the position before the move.
- */
-function fromStoredAnalysis(
-  analysis: NonNullable<Game["analysis"]>,
-  positions: readonly Position[],
-): PositionEvaluation[] {
-  const scores: Score[] = [START_SCORE];
-  for (const [index, entry] of analysis.entries()) {
-    const position = positions[index + 1];
-    if (!position) break;
-    scores.push(finalScore(position) ?? toScore(entry));
-  }
-  // The analysis leaves out a final checkmate.
-  const last = positions[scores.length];
-  const final = last && finalScore(last);
-  if (final) scores.push(final);
-
-  return scores.map((score, ply) => ({
-    score,
-    bestLine: analysis[ply]?.variation?.split(" "),
-    judgment: toJudgment(analysis[ply]?.judgment?.name),
-  }));
-}
-
-function toScore({ mate, cp, eval: evaluation }: { mate?: number; cp?: number; eval?: number }) {
-  return mate === undefined ? { cp: cp ?? evaluation ?? 0 } : { mate };
-}
-
-function toJudgment(name: string | undefined): Judgment | null {
-  const judgments: readonly Judgment[] = ["inaccuracy", "mistake", "blunder"];
-  return judgments.find((judgment) => judgment === name?.toLowerCase()) ?? null;
 }
 
 function share({ white, draws, black }: { white: number; draws: number; black: number }) {

@@ -43,6 +43,10 @@ export const Game = z.object({
   players: z.object({ white: Player, black: Player }),
   opening: z.object({ eco: z.string(), name: z.string() }).optional(),
   clock: z.object({ initial: z.number(), increment: z.number() }).optional(),
+  /** Plies at which the middlegame and the endgame started. */
+  division: z.object({ middle: z.number().optional(), end: z.number().optional() }).optional(),
+  /** Hundredths of a second left after each move. */
+  clocks: z.array(z.number()).optional(),
   initialFen: z.string().optional(),
   moves: z.string().optional(),
   analysis: z
@@ -74,6 +78,12 @@ export function parseGameId(text: string): string | undefined {
   return /^(?:(?:https?:\/\/)?lichess\.org\/)?(\w{8})(?:\w{4})?(?:[/?#].*)?$/.exec(
     text.trim(),
   )?.[1];
+}
+
+export function sideOf(game: Game, username: string): "white" | "black" | undefined {
+  const matches = (player: Player) => player.user?.name.toLowerCase() === username.toLowerCase();
+  if (matches(game.players.white)) return "white";
+  return matches(game.players.black) ? "black" : undefined;
 }
 
 export function describePlayer({ user, aiLevel, rating }: Player): string {

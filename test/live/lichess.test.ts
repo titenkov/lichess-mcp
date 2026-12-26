@@ -46,6 +46,13 @@ describe("public data", () => {
     expect(closest).toBeLessThanOrEqual(3);
   });
 
+  it("find_mistakes", async () => {
+    const found = await call("find_mistakes", { username: PLAYER, games: 10 });
+    expect(found.gamesReviewed).toBeGreaterThan(0);
+    expect(found.exercises[0].solution.length).toBeGreaterThan(0);
+    expect(Object.keys(found.patterns.byPhase).length).toBeGreaterThan(1);
+  });
+
   it("evaluate_position from the cloud and the tablebase", async () => {
     const opening = await call("evaluate_position", { moves: ["e4", "e5"] });
     expect(opening.source).toBe("Lichess cloud");

@@ -77,7 +77,7 @@ describe("login", () => {
 
   it("offers the writing tools only when the user ticked the box", async () => {
     const { accessToken, lichessScopes } = await connect({ write: true });
-    expect(lichessScopes).toBe("study:read follow:read follow:write note:write");
+    expect(lichessScopes).toBe("study:read follow:read follow:write note:write study:write");
     expect(await listTools(accessToken)).toContain("set_following");
   });
 

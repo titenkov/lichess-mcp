@@ -24,7 +24,7 @@ export function errorFromStatus(status: number, hasToken: boolean): LichessError
     case 403:
       return new LichessError(
         "forbidden",
-        "Lichess refused this request. The access token is probably missing a scope.",
+        "Lichess refused this request. The access token is probably missing a scope: connect the account again or create a new token.",
       );
     case 404:
       return new LichessError("not_found", "Lichess has nothing at this address.");

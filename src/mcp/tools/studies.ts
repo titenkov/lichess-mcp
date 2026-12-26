@@ -8,6 +8,20 @@ const MAX_PGN_LENGTH = 60_000;
 
 const Study = z.object({ id: z.string(), name: z.string(), updatedAt: z.number() });
 
+export function studyUrl(id: string): string {
+  return `https://lichess.org/study/${id}`;
+}
+
+/** Reads a study link given by the model or explains what is wrong with it. */
+export function requireStudyId(text: string): { id: string; chapter: string | undefined } {
+  const [, id, chapter] =
+    /^(?:(?:https?:\/\/)?lichess\.org\/study\/)?(\w{8})(?:\/(\w{8}))?(?:[/?#].*)?$/.exec(
+      text.trim(),
+    ) ?? [];
+  if (!id) throw new ToolError(`"${text}" is not a Lichess study ID or link.`);
+  return { id, chapter };
+}
+
 const listStudies = defineTool({
   name: "list_studies",
   title: "List studies",
@@ -26,7 +40,7 @@ const listStudies = defineTool({
       studies: studies.map(({ id, name, updatedAt }) => ({
         id,
         name,
-        url: `https://lichess.org/study/${id}`,
+        url: studyUrl(id),
         updatedAt: isoDate(updatedAt),
       })),
     };
@@ -42,12 +56,7 @@ const getStudy = defineTool({
     study: z.string().describe("Study ID or link. A link to a chapter gets that chapter only."),
   }),
   async run({ study }, { lichess }) {
-    const [, id, chapter] =
-      /^(?:(?:https?:\/\/)?lichess\.org\/study\/)?(\w{8})(?:\/(\w{8}))?(?:[/?#].*)?$/.exec(
-        study.trim(),
-      ) ?? [];
-    if (!id) throw new ToolError(`"${study}" is not a Lichess study ID or link.`);
-
+    const { id, chapter } = requireStudyId(study);
     const pgn = await lichess.pgn(
       chapter ? path`/api/study/${id}/${chapter}.pgn` : path`/api/study/${id}.pgn`,
     );

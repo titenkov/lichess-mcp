@@ -1,0 +1,80 @@
+import type { Judgment, Score } from "../chess/evaluation.ts";
+import { lineToSan, type Position, toFen } from "../chess/position.ts";
+import { finalScore, type PositionEvaluation } from "../chess/review.ts";
+import type { Engine } from "../engine/engine.ts";
+import type { Game } from "../lichess/game.ts";
+
+/** What Lichess assumes the starting position is worth. */
+const START_SCORE: Score = { cp: 15 };
+const GAME_TIME_MS = 20_000;
+
+/** Uses the analysis stored on Lichess or else the engine. Without either there is no result. */
+export async function evaluateGame(
+  game: Game,
+  positions: readonly Position[],
+  engine: Engine | undefined,
+  engineTimeMs = GAME_TIME_MS,
+): Promise<{ source: string; evaluations: PositionEvaluation[] } | undefined> {
+  if (game.analysis) {
+    return { source: "Lichess", evaluations: fromStoredAnalysis(game.analysis, positions) };
+  }
+  if (!engine) return undefined;
+
+  const timeMs = Math.round(Math.min(200, Math.max(50, engineTimeMs / positions.length)));
+  const evaluations: PositionEvaluation[] = [];
+  for (const position of positions) {
+    const final = finalScore(position);
+    if (final) {
+      evaluations.push({ score: final });
+      continue;
+    }
+    const { lines } = await engine.analyse(toFen(position), { timeMs });
+    const [best] = lines;
+    if (!best) throw new Error(`${engine.name} returned no line for ${toFen(position)}`);
+    evaluations.push({ score: best.score, bestLine: lineToSan(position, best.moves) });
+  }
+  return { source: engine.name, evaluations };
+}
+
+/**
+ * Lichess stores an entry per move: the evaluation after it, plus a verdict and a better line when
+ * it was bad. Those two are about the position before the move.
+ */
+function fromStoredAnalysis(
+  analysis: NonNullable<Game["analysis"]>,
+  positions: readonly Position[],
+): PositionEvaluation[] {
+  const scores: Score[] = [START_SCORE];
+  for (const [index, entry] of analysis.entries()) {
+    const position = positions[index + 1];
+    if (!position) break;
+    scores.push(finalScore(position) ?? toScore(entry));
+  }
+  // The analysis leaves out a final checkmate.
+  const last = positions[scores.length];
+  const final = last && finalScore(last);
+  if (final) scores.push(final);
+
+  return scores.map((score, ply) => ({
+    score,
+    bestLine: analysis[ply]?.variation?.split(" "),
+    judgment: toJudgment(analysis[ply]?.judgment?.name),
+  }));
+}
+
+function toJudgment(name: string | undefined): Judgment | null {
+  const judgments: readonly Judgment[] = ["inaccuracy", "mistake", "blunder"];
+  return judgments.find((judgment) => judgment === name?.toLowerCase()) ?? null;
+}
+
+export function toScore({
+  mate,
+  cp,
+  eval: evaluation,
+}: {
+  mate?: number;
+  cp?: number;
+  eval?: number;
+}) {
+  return mate === undefined ? { cp: cp ?? evaluation ?? 0 } : { mate };
+}

@@ -5,8 +5,8 @@ import {
   gameUrl,
   isOngoing,
   PERFS,
-  type Player,
   parseGameId,
+  sideOf,
   summarize,
 } from "../../lichess/game.ts";
 import { path } from "../../lichess/path.ts";
@@ -131,12 +131,6 @@ const importGame = defineTool({
 });
 
 export const gameTools = [listGames, getGame, listOngoingGames, importGame];
-
-function sideOf(game: Game, username: string): "white" | "black" | undefined {
-  const matches = (player: Player) => player.user?.name.toLowerCase() === username.toLowerCase();
-  if (matches(game.players.white)) return "white";
-  return matches(game.players.black) ? "black" : undefined;
-}
 
 function outcome(game: Game, side: "white" | "black"): string {
   if (isOngoing(game)) return "ongoing";

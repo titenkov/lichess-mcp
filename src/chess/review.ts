@@ -17,6 +17,16 @@ export interface PositionEvaluation {
   judgment?: Judgment | null | undefined;
 }
 
+/** A bad move, `ply` moves into the game. */
+export interface Mistake {
+  ply: number;
+  judgment: Judgment;
+  before: PositionEvaluation;
+  after: PositionEvaluation;
+  /** How much of the player's winning chances it cost, from 0 to 100. */
+  loss: number;
+}
+
 export interface KeyMoment {
   move: string;
   judgment: Judgment;
@@ -57,6 +67,20 @@ export function finalScore(position: Position): Score | undefined {
   return { mate: position.turn === "white" ? -1 : 1 };
 }
 
+/** The moves that lost ground. `evaluations` are as for `reviewGame`. */
+export function findMistakes(
+  positions: readonly Position[],
+  evaluations: readonly PositionEvaluation[],
+): Mistake[] {
+  return evaluations.slice(0, -1).flatMap((before, ply) => {
+    const after = evaluations[ply + 1] as PositionEvaluation;
+    const change = winPercent(before.score) - winPercent(after.score);
+    const loss = positions[ply]?.turn === "white" ? change : -change;
+    const judgment = before.judgment === undefined ? judge(loss) : before.judgment;
+    return judgment ? [{ ply, judgment, before, after, loss }] : [];
+  });
+}
+
 /**
  * Turns an evaluation of every position into a review of the moves between them.
  * `evaluations[i]` belongs to the position before `moves[i]`; the last one to the final position.
@@ -69,27 +93,18 @@ export function reviewGame(
   const wins = evaluations.map(({ score }) => winPercent(score));
   const accuracy = gameAccuracy(wins, positions[0]?.turn);
   const count = { white: emptyCount(), black: emptyCount() };
-  const keyMoments: KeyMoment[] = [];
-
-  for (let ply = 0; ply + 1 < evaluations.length; ply++) {
-    const position = positions[ply] as Position;
-    const before = evaluations[ply] as PositionEvaluation;
-    const after = evaluations[ply + 1] as PositionEvaluation;
-    const change = (wins[ply] as number) - (wins[ply + 1] as number);
-    const judgment =
-      before.judgment === undefined
-        ? judge(position.turn === "white" ? change : -change)
-        : before.judgment;
-    if (!judgment) continue;
-
-    count[position.turn][judgment]++;
-    keyMoments.push({
-      move: `${moveNumber(position)} ${moves[ply]}`,
-      judgment,
-      evaluation: { before: formatScore(before.score), after: formatScore(after.score) },
-      better: before.bestLine?.slice(0, LINE_LENGTH).join(" ") || undefined,
-    });
-  }
+  const keyMoments = findMistakes(positions, evaluations).map(
+    ({ ply, judgment, before, after }): KeyMoment => {
+      const position = positions[ply] as Position;
+      count[position.turn][judgment]++;
+      return {
+        move: `${moveNumber(position)} ${moves[ply]}`,
+        judgment,
+        evaluation: { before: formatScore(before.score), after: formatScore(after.score) },
+        better: before.bestLine?.slice(0, LINE_LENGTH).join(" ") || undefined,
+      };
+    },
+  );
 
   return {
     white: toReview(accuracy.white, count.white),
