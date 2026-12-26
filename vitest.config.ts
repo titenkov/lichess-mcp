@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
         test: {
           name: "node",
           include: ["test/**/*.test.ts"],
-          exclude: ["test/worker/**", "test/live/**"],
+          exclude: ["test/worker/**", "test/live/**", "test/e2e/**"],
         },
       },
       {

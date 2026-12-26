@@ -5,7 +5,9 @@ import { Stockfish } from "./engine/stockfish.ts";
 import { LichessClient } from "./lichess/client.ts";
 import { createServer } from "./mcp/server.ts";
 
-const lichess = new LichessClient({ token: process.env.LICHESS_TOKEN?.trim() || undefined });
+// Desktop apps may pass on their "${...}" placeholder when the user left the token out.
+const token = process.env.LICHESS_TOKEN?.trim().replace(/^\$\{.*\}$/, "");
+const lichess = new LichessClient({ token: token || undefined });
 // The build puts the engine next to this file.
 const engine = new Stockfish(fileURLToPath(new URL("./stockfish/stockfish.cjs", import.meta.url)));
 

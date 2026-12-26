@@ -1,9 +1,11 @@
 {
   "name": "@titenkov/lichess-mcp",
   "version": "0.4.0",
-  "description": "MCP server for your Lichess account: browse games, analyse positions and review your play",
+  "description": "Talk to your Lichess account from any AI agent: an MCP server for games, analysis and openings",
   "license": "GPL-3.0-or-later",
   "author": "Pavel Titenkov",
+  "homepage": "https://github.com/titenkov/lichess-mcp#readme",
+  "bugs": "https://github.com/titenkov/lichess-mcp/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/titenkov/lichess-mcp.git"
@@ -15,6 +17,7 @@
     "chess",
     "stockfish"
   ],
+  "mcpName": "io.github.titenkov/lichess-mcp",
   "type": "module",
   "bin": {
     "lichess-mcp": "./dist/cli.mjs"
@@ -29,7 +32,10 @@
     "check": "biome check .",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "test": "vitest run",
+    "test:e2e": "pnpm package && node --test test/e2e/*.test.ts",
     "build": "tsdown",
+    "prepack": "tsdown --logLevel error",
+    "package": "node scripts/package.ts",
     "dev": "wrangler dev --port 8787 --host localhost:8787 --var ORIGIN:http://localhost:8787",
     "deploy": "wrangler deploy",
     "test:live": "vitest run --mode live --project live"
@@ -43,6 +49,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
     "@biomejs/biome": "^2.6.12",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-oauth-provider": "^1.5.0",

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.titenkov/lichess-mcp",
+  "title": "Lichess",
+  "description": "Talk to your Lichess account: review games, train on your mistakes and explore positions",
+  "version": "0.0.0",
+  "websiteUrl": "https://github.com/titenkov/lichess-mcp",
+  "repository": { "url": "https://github.com/titenkov/lichess-mcp", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://mcp.titenkov.com/lichess" }],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@titenkov/lichess-mcp",
+      "version": "0.0.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "LICHESS_TOKEN",
+          "description": "Personal access token from lichess.org/account/oauth/token. Without it only public data is available.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

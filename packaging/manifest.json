@@ -1,0 +1,35 @@
+{
+  "manifest_version": "0.3",
+  "name": "lichess-mcp",
+  "display_name": "Lichess",
+  "version": "0.0.0",
+  "description": "Talk to your Lichess account: review games, train on your mistakes and explore positions",
+  "author": { "name": "Pavel Titenkov", "url": "https://github.com/titenkov" },
+  "repository": { "type": "git", "url": "https://github.com/titenkov/lichess-mcp" },
+  "homepage": "https://github.com/titenkov/lichess-mcp",
+  "support": "https://github.com/titenkov/lichess-mcp/issues",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["lichess", "chess", "stockfish"],
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "node_modules/@titenkov/lichess-mcp/dist/cli.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/node_modules/@titenkov/lichess-mcp/dist/cli.mjs"],
+      "env": { "LICHESS_TOKEN": "${user_config.token}" }
+    }
+  },
+  "user_config": {
+    "token": {
+      "type": "string",
+      "title": "Lichess token",
+      "description": "Create one at lichess.org/account/oauth/token. Leave it out to use public data only.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=22" } }
+}

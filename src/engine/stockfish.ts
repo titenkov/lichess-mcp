@@ -66,7 +66,10 @@ export class Stockfish implements Engine {
     if (this.#process && this.#process.exitCode === null && !this.#process.killed) {
       return this.#process;
     }
-    const engine = spawn(process.execPath, [this.#script]);
+    const engine = spawn(process.execPath, [this.#script], {
+      // Inside a desktop app the "Node.js" running this can be Electron, which needs to be told.
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+    });
     // Failures reach the caller through the search; these only prevent an unhandled event.
     engine.on("error", () => {});
     engine.stdin.on("error", () => {});
