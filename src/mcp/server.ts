@@ -2,6 +2,7 @@ import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { InvalidPositionError } from "../chess/position.ts";
 import { LichessError } from "../lichess/errors.ts";
 import { NAME, VERSION } from "../version.ts";
+import { registerPrompts } from "./prompts.ts";
 import { type Tool, type ToolContext, ToolError } from "./tool.ts";
 import { tools } from "./tools/index.ts";
 
@@ -20,6 +21,7 @@ export function createServer({ allowWrites, ...context }: ServerOptions): McpSer
   for (const tool of tools) {
     if (tool.access === "read" || allowWrites) register(server, tool, context);
   }
+  registerPrompts(server, { allowWrites });
   return server;
 }
 

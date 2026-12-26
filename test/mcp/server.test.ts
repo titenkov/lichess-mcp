@@ -21,6 +21,19 @@ describe("server", () => {
     for (const name of WRITES) expect(names).not.toContain(name);
   });
 
+  it("offers prompts, which only mention saving when that is possible", async () => {
+    const ask = async (allowWrites: boolean) => {
+      const { client } = await connect({ allowWrites });
+      const { messages } = await client.getPrompt({
+        name: "train_on_my_mistakes",
+        arguments: { perf: "blitz" },
+      });
+      return JSON.stringify(messages);
+    };
+    expect(await ask(true)).toMatch(/in blitz.*save the exercises/);
+    expect(await ask(false)).not.toContain("save the exercises");
+  });
+
   it("keeps the details of a bug out of the conversation", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const lichess = new LichessClient();
