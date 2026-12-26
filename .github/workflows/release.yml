@@ -11,51 +11,89 @@ jobs:
   check:
     uses: ./.github/workflows/ci.yml
 
-  github:
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-
   npm:
     needs: check
     # Publishing is for the public repository only.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      contents: read
       # Trusted publishing: npm knows this workflow, so there is no token to keep.
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: npm publish
+          package-manager-cache: false
+      # The very file the end-to-end tests ran against.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      # Fails when the tag and the version in package.json differ.
+      - run: npm publish "./titenkov-lichess-mcp-${GITHUB_REF_NAME#v}.tgz"
+
+  github:
+    needs: [check, npm]
+    # Also runs when publishing to npm was skipped, but not when it failed.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - run: gh release create "$GITHUB_REF_NAME" lichess-mcp.mcpb --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  registry:
+    # Lists the npm package, so that has to be there first.
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # The MCP Registry trusts this repository, so there is no token to keep here either.
+      id-token: write
+    env:
+      PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.43/mcp-publisher_linux_amd64.tar.gz
+      PUBLISHER_SHA256: e648d3fb336d7d80e3a4b3e4cdf34fd3af0aeec7c97f5e3d31ef38ef5f59b4e1
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Install mcp-publisher
+        run: |
+          curl --fail --silent --show-error --location --output publisher.tar.gz "$PUBLISHER"
+          echo "$PUBLISHER_SHA256  publisher.tar.gz" | sha256sum --check
+          tar xzf publisher.tar.gz mcp-publisher
+      - run: ./mcp-publisher wait-for-npm
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
 
   worker:
     needs: check
     # Set this variable, plus the secret below, to deploy the hosted server.
     if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm run deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Check that the deployed server asks for a login
+        run: |
+          origin=$(sed -n 's/.*"ORIGIN": "\(.*\)".*/\1/p' wrangler.jsonc)
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 "$origin/lichess")
+          test "$status" = 401
