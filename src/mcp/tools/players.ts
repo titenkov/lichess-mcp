@@ -36,6 +36,7 @@ const setFollowing = defineTool({
   title: "Follow or unfollow",
   description: "Follow or unfollow a player with the connected account.",
   access: "write",
+  destructive: true,
   input: z.object({ username, following: z.boolean().describe("false to unfollow") }),
   async run({ username, following }, { lichess }) {
     const action = following ? "follow" : "unfollow";
