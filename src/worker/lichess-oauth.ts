@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NAME, VERSION } from "../version.ts";
+import { USER_AGENT } from "../version.ts";
 
 const SITE = "https://lichess.org";
 
@@ -35,7 +35,7 @@ export async function exchangeCode(
 ): Promise<string | undefined> {
   const response = await fetch(new URL("/api/token", SITE), {
     method: "POST",
-    headers: { "User-Agent": `${NAME}/${VERSION}` },
+    headers: { "User-Agent": USER_AGENT },
     body: new URLSearchParams({
       grant_type: "authorization_code",
       client_id: client.id,
