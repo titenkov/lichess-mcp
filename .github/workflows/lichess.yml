@@ -22,3 +22,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:live
+        env:
+          # Optional: a token without any scopes also covers the tools that need an account.
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { NAME, VERSION } from "../version.ts";
+import { USER_AGENT } from "../version.ts";
 import { errorFromStatus, LichessError } from "./errors.ts";
 import { readNdjson } from "./ndjson.ts";
 
@@ -19,8 +19,8 @@ interface RequestOptions {
 }
 
 const SITE = "https://lichess.org";
-const EXPLORER = "https://explorer.lichess.ovh";
-const TABLEBASE = "https://tablebase.lichess.ovh";
+const EXPLORER = "https://explorer.lichess.org";
+const TABLEBASE = "https://tablebase.lichess.org";
 
 const TIMEOUT_MS = 30_000;
 const RATE_LIMIT_PAUSE_MS = 60_000;
@@ -113,7 +113,7 @@ export class LichessClient {
 
     const headers: Record<string, string> = {
       Accept: accept,
-      "User-Agent": `${NAME}/${VERSION}`,
+      "User-Agent": USER_AGENT,
     };
     // The tablebase is public and has no use for the token.
     if (this.#token !== undefined && host !== TABLEBASE) {

@@ -61,12 +61,6 @@ describe("public data", () => {
     expect(endgame.moves[0]).toMatchObject({ move: "h8=Q+", result: "win" });
   });
 
-  it("explore_openings in the masters database", async () => {
-    const explored = await call("explore_openings", { moves: ["e4", "c5"] });
-    expect(explored.opening).toContain("Sicilian");
-    expect(explored.moves[0].games).toBeGreaterThan(1000);
-  });
-
   it("list_studies and get_study", async () => {
     const { studies } = await call("list_studies", { username: PLAYER, max: 1 });
     expect(await call("get_study", { study: studies[0].url })).toContain("[Event");
@@ -74,6 +68,13 @@ describe("public data", () => {
 });
 
 describe.skipIf(!token)("the connected account", () => {
+  // Lichess doesn't open its explorer to anonymous users.
+  it("explore_openings in the masters database", async () => {
+    const explored = await call("explore_openings", { moves: ["e4", "c5"] });
+    expect(explored.opening).toContain("Sicilian");
+    expect(explored.moves[0].games).toBeGreaterThan(1000);
+  });
+
   it("answers the read-only tools", async () => {
     await call("get_profile");
     await call("list_ongoing_games");
