@@ -12,8 +12,10 @@ export interface Tool {
   name: string;
   title: string;
   description: string;
-  /** "write" tools change something on Lichess. None of them can lose data. */
+  /** "write" tools change something on Lichess. */
   access: "read" | "write";
+  /** Set when a write can undo something rather than only add to it, so that clients ask first. */
+  destructive?: boolean;
   input: z.ZodObject;
   run(args: unknown, context: ToolContext): Promise<unknown>;
 }

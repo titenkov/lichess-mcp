@@ -34,7 +34,7 @@ function register(server: McpServer, tool: Tool, context: ToolContext): void {
       inputSchema: tool.input,
       annotations: {
         readOnlyHint: tool.access === "read",
-        destructiveHint: false,
+        destructiveHint: tool.destructive ?? false,
         openWorldHint: true,
       },
     },
