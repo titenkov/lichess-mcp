@@ -1,0 +1,4 @@
+contact_links:
+  - name: Security problem
+    url: https://github.com/titenkov/lichess-mcp/security/advisories/new
+    about: Please report these privately.
