@@ -87,7 +87,7 @@ function page(title: string, body: string): string {
 <body><main>
 ${KNIGHT}
 ${body}
-<footer><a href="${REPOSITORY}" target="_blank" rel="noopener">lichess-mcp</a> is not affiliated with Lichess.</footer>
+<footer><a href="${REPOSITORY}" target="_blank" rel="noopener">lichess-mcp</a> is not affiliated with Lichess. <a href="${REPOSITORY}/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></footer>
 </main></body>
 </html>`;
 }

@@ -86,7 +86,7 @@ The local version includes Stockfish 19.
 
 **Every other client** runs the npm package, which needs Node.js 22 or newer:
 
-1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=follow:read&scopes[]=follow:write&scopes[]=note:write&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the three `write` ones if you only want to read. Without a token you can still look up public data.
+1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=follow:read&scopes[]=follow:write&scopes[]=note:write&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the three `write` ones if you only want to read. Without a token you can still look up public data, except for the opening explorer.
 2. Add the server to your client with the token in place of `lip_...`:
 
 <details open>
@@ -201,7 +201,9 @@ Clients that support MCP prompts offer these as commands. In Claude Code, type `
 
 ## 🔒 Privacy
 
-The hosted server keeps your Lichess token encrypted with a key that only your MCP client holds. It stores no games and no conversations. To disconnect, remove the server from your client and revoke its token in your [Lichess security settings](https://lichess.org/account/security).
+The hosted server keeps your Lichess token encrypted with a key that only your MCP client holds. It stores no games and no conversations. To disconnect, remove the server from your client and revoke its token in your [Lichess security settings](https://lichess.org/account/security). The [privacy policy](PRIVACY.md) has the details.
+
+Found a security problem? Please [report it privately](SECURITY.md).
 
 ## 🔧 Development
 

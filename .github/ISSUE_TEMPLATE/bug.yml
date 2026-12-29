@@ -1,0 +1,26 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you asked for, what you got and what you expected. Leave out your Lichess token.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Version
+      options: [Hosted server, npm package, Claude Desktop extension]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Client
+      placeholder: Claude Code, Codex, Cursor...
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Game, study or position
+      description: A link or FEN, if it is about one
