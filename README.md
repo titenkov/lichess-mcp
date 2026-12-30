@@ -86,7 +86,7 @@ The local version includes Stockfish 19.
 
 **Every other client** runs the npm package, which needs Node.js 22 or newer:
 
-1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=follow:read&scopes[]=follow:write&scopes[]=note:write&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the three `write` ones if you only want to read. Without a token you can still look up public data, except for the opening explorer.
+1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=follow:read&scopes[]=follow:write&scopes[]=note:write&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the three `write` ones if you only want to read. Without a token you can still look up public data, except for opening statistics from Lichess games. Those from master games work.
 2. Add the server to your client with the token in place of `lip_...`:
 
 <details open>
