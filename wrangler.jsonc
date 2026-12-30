@@ -12,5 +12,9 @@
   "vars": { "ORIGIN": "https://mcp.titenkov.com" },
   // Wrangler creates the namespace on the first deploy.
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // Per Lichess user and Cloudflare location. Lichess blocks those who ask too much, so stop before.
+  "ratelimits": [
+    { "name": "USER_LIMIT", "namespace_id": "20261230", "simple": { "limit": 60, "period": 60 } }
+  ],
   "observability": { "enabled": true }
 }

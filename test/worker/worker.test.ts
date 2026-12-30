@@ -128,6 +128,16 @@ describe("login", () => {
   });
 });
 
+it("stops a client that asks too much", async () => {
+  const { accessToken } = await connect({ write: false });
+  const ping = () => post(accessToken, "ping", {});
+  let response = await ping();
+  // More than one minute's worth, in case a new minute starts on the way.
+  for (let i = 0; i < 125 && response.status === 200; i++) response = await ping();
+  expect(response.status).toBe(429);
+  expect(response.headers.get("retry-after")).toBe("60");
+});
+
 // The steps an MCP client and a browser take.
 
 async function register(name = "Test app", redirectUri = REDIRECT_URI) {
@@ -216,9 +226,8 @@ async function connect({ write }: { write: boolean }) {
   return { accessToken: access_token, lichessScopes: pending.scopes };
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: the shape depends on the method
-async function rpc(accessToken: string, method: string, params: object): Promise<any> {
-  const response = await worker(ENDPOINT, {
+function post(accessToken: string, method: string, params: object): Promise<Response> {
+  return worker(ENDPOINT, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -228,6 +237,11 @@ async function rpc(accessToken: string, method: string, params: object): Promise
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: the shape depends on the method
+async function rpc(accessToken: string, method: string, params: object): Promise<any> {
+  const response = await post(accessToken, method, params);
   const text = await response.text();
   const json = text.startsWith("{") ? text : (/^data: (\{.*)$/m.exec(text)?.[1] ?? text);
   return JSON.parse(json).result;

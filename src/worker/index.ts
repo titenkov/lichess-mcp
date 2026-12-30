@@ -11,8 +11,15 @@ const DAY = 24 * 60 * 60;
 
 /** Serves MCP without sessions: everything a request needs comes with its access token. */
 const mcpHandler = {
-  fetch(request: Request, _env: Cloudflare.Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext): Promise<Response> {
     const { props, auth } = ctx as OAuthResourceContext<Props>;
+    const { success } = await env.USER_LIMIT.limit({ key: auth.userId ?? "" });
+    if (!success) {
+      return new Response("Too many requests. Wait a minute before trying again.", {
+        status: 429,
+        headers: { "Retry-After": "60" },
+      });
+    }
     const lichess = new LichessClient({ token: props.lichessToken });
     const allowWrites = auth.scope.includes(WRITE);
     return createMcpHandler(() => createServer({ lichess, allowWrites })).fetch(request);
