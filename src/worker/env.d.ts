@@ -9,6 +9,7 @@ declare global {
       /** Where the server lives, without a trailing slash. */
       ORIGIN: string;
       OAUTH_KV: KVNamespace;
+      USER_LIMIT: RateLimit;
       OAUTH_PROVIDER: OAuthHelpers;
     }
   }
