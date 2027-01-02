@@ -58,10 +58,11 @@ const listGames = defineTool({
     rated: z.boolean().optional(),
     analysed: z.boolean().optional().describe("Only games with (or without) computer analysis"),
   }),
-  async run({ username, since, until, perf, opponent, ...filters }, context) {
+  async run({ username, since, until, perf, opponent, max, ...filters }, context) {
     const name = await resolveUsername(username, context);
-    const games = await context.lichess.ndjson(path`/api/games/user/${name}`, Game, filters.max, {
+    const games = await context.lichess.ndjson(path`/api/games/user/${name}`, Game, max + 1, {
       ...filters,
+      max: max + 1,
       since: since && Date.parse(since),
       until: until && Date.parse(until),
       perfType: perf,
@@ -70,9 +71,10 @@ const listGames = defineTool({
       opening: true,
       accuracy: true,
     });
+    const truncated = games.length > max;
     return {
       username: name,
-      games: games.map((game) => {
+      games: (truncated ? games.slice(0, max) : games).map((game) => {
         const side = sideOf(game, name);
         return {
           ...summarize(game),
@@ -80,6 +82,7 @@ const listGames = defineTool({
           accuracy: side && game.players[side].analysis?.accuracy,
         };
       }),
+      ...(truncated ? { truncated: true } : {}),
     };
   },
 });

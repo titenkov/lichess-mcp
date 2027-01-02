@@ -27,7 +27,7 @@ describe("list_games", () => {
     });
 
     expect(Object.fromEntries(requests[0]?.url.searchParams ?? [])).toEqual({
-      max: "3",
+      max: "4",
       since: String(Date.UTC(2026, 0, 1)),
       perfType: "rapid",
       vs: "white-player",
@@ -57,6 +57,17 @@ describe("list_games", () => {
       outcome: "drawn",
     });
   });
+});
+
+it("list_games says when there are more games than the limit", async () => {
+  const { call } = await connect({
+    routes: {
+      "GET /api/games/user/black-player": () => ndjson(analysedGame, analysedGame),
+    },
+  });
+  const listed = await call("list_games", { username: "black-player", max: 1 });
+  expect(listed.games).toHaveLength(1);
+  expect(listed.truncated).toBe(true);
 });
 
 describe("get_game", () => {

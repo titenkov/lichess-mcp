@@ -38,6 +38,15 @@ describe("find_mistakes", () => {
     expect(found.exercises.every(({ fen }: { fen: string }) => fen.includes(" b "))).toBe(true);
   });
 
+  it("says when there are more games than the limit", async () => {
+    const { call } = await connect({
+      routes: { [GAMES]: () => ndjson(analysedGame, analysedGame) },
+    });
+    const found = await call("find_mistakes", { username: "black-player", games: 1 });
+    expect(found.gamesReviewed).toBe(1);
+    expect(found.truncated).toBe(true);
+  });
+
   it("links fromPosition games by the real ply", async () => {
     const game = {
       ...analysedGame,

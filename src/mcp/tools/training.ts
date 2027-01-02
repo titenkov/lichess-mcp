@@ -50,8 +50,8 @@ const findMistakesTool = defineTool({
   async run({ username, games: max, since, perf, color, blundersOnly, exercises }, context) {
     const name = await resolveUsername(username, context);
     const { lichess, engine } = context;
-    const games = await lichess.ndjson(path`/api/games/user/${name}`, Game, max, {
-      max,
+    const fetched = await lichess.ndjson(path`/api/games/user/${name}`, Game, max + 1, {
+      max: max + 1,
       since: since && Date.parse(since),
       perfType: perf ?? PERFS.slice(0, 6).join(","),
       color,
@@ -62,6 +62,8 @@ const findMistakesTool = defineTool({
       division: true,
       opening: true,
     });
+    const truncated = fetched.length > max;
+    const games = truncated ? fetched.slice(0, max) : fetched;
 
     const { mistakes, reviewed } = await collect(games, name, engine);
     if (reviewed.length === 0) {
@@ -77,6 +79,7 @@ const findMistakesTool = defineTool({
       gamesReviewed: reviewed.length,
       gamesSkipped: games.length - reviewed.length || undefined,
       mistakes: relevant.length,
+      ...(truncated ? { truncated: true } : {}),
       patterns: describePatterns(relevant, reviewed, name),
       exercises: relevant
         .filter(({ before }) => before.bestLine?.length)

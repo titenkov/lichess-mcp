@@ -19,6 +19,21 @@ it("list_studies links to every study", async () => {
   ]);
 });
 
+it("list_studies says when there are more studies than the limit", async () => {
+  const { call } = await connect({
+    routes: {
+      "GET /api/account": { username: "Ann" },
+      "GET /api/study/by/Ann": ndjson(
+        { id: "abcdefgh", name: "One", updatedAt: 0 },
+        { id: "ijklmnop", name: "Two", updatedAt: 0 },
+      ),
+    },
+  });
+  const listed = await call("list_studies", { max: 1 });
+  expect(listed.studies).toHaveLength(1);
+  expect(listed.truncated).toBe(true);
+});
+
 it("list_studies can list studies the connected account contributes to", async () => {
   const { call, requests } = await connect({
     routes: {

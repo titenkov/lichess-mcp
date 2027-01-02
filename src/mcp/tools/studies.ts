@@ -44,15 +44,17 @@ const listStudies = defineTool({
     }
     const name = await resolveUsername(username, context);
     const endpoint = role === "contributing" ? "/api/study/member" : path`/api/study/by/${name}`;
-    const studies = await context.lichess.ndjson(endpoint, Study, max);
+    const studies = await context.lichess.ndjson(endpoint, Study, max + 1);
+    const truncated = studies.length > max;
     return {
       username: name,
-      studies: studies.map(({ id, name, updatedAt }) => ({
+      studies: (truncated ? studies.slice(0, max) : studies).map(({ id, name, updatedAt }) => ({
         id,
         name,
         url: studyUrl(id),
         updatedAt: isoDate(updatedAt),
       })),
+      ...(truncated ? { truncated: true } : {}),
     };
   },
 });
