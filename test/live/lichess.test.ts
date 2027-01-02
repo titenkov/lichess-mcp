@@ -71,6 +71,14 @@ describe("public data", () => {
     const { studies } = await call("list_studies", { username: PLAYER, max: 1 });
     expect(await call("get_study", { study: studies[0].url })).toContain("[Event");
   });
+
+  it("get_puzzle and get_crosstable", async () => {
+    const puzzle = await call("get_puzzle");
+    expect(puzzle.fen).toBeTruthy();
+    expect(puzzle.solution).toBeUndefined();
+    const table = await call("get_crosstable", { player1: PLAYER, player2: "DrNykterstein" });
+    expect(table.games).toBeTypeOf("number");
+  });
 });
 
 describe.skipIf(!token)("the connected account", () => {

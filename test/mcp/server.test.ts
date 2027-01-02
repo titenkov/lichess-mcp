@@ -36,6 +36,13 @@ describe("server", () => {
     expect(await ask(false)).not.toContain("save the exercises");
   });
 
+  it("rejects an unknown time control for a prompt", async () => {
+    const { client } = await connect({});
+    await expect(
+      client.getPrompt({ name: "review_last_loss", arguments: { perf: "nonsense" } }),
+    ).rejects.toThrow();
+  });
+
   it("keeps the details of a bug out of the conversation", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const lichess = new LichessClient();

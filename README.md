@@ -195,7 +195,7 @@ Clients that support MCP prompts offer these as commands. In Claude Code, type `
 
 ## 🤝 Fair play
 
-- 🚫 **No help during a game.** Positions from your ongoing games are refused. Outside help is against the [fair play rules](https://lichess.org/page/fair-play). This is a safety net and not a guarantee: staying within the rules is up to you.
+- 🚫 **No help during a game.** Evaluations and opening lookups are refused for positions from your ongoing games. Outside help is against the [fair play rules](https://lichess.org/page/fair-play). This is a safety net and not a guarantee: staying within the rules is up to you.
 - 🚫 **No playing or chatting for you.** There are no tools for moves, challenges or messages.
 
 ## 🔒 Privacy

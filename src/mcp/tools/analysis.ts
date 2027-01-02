@@ -77,7 +77,7 @@ const evaluatePosition = defineTool({
   name: "evaluate_position",
   title: "Evaluate position",
   description:
-    "Evaluate a standard chess position and get the best lines. Uses the endgame tablebase for up to 7 pieces, then the Lichess cloud, then a local Stockfish if there is one.",
+    "Evaluate a standard chess position and get the best lines. Uses the endgame tablebase for up to 7 pieces (mate distance only up to 6), then the Lichess cloud, then a local Stockfish if there is one.",
   access: "read",
   input: z.object({
     ...positionInput,
@@ -222,9 +222,19 @@ async function fromTablebase(position: Position, lines: number, lichess: Lichess
   if (countPieces(position) > TABLEBASE_PIECES || position.castles.castlingRights.nonEmpty()) {
     return undefined;
   }
-  const { category, dtm, moves } = await lichess.tablebase("/standard", Tablebase, {
-    fen: toFen(position),
-  });
+  let table: z.output<typeof Tablebase>;
+  try {
+    table = await lichess.tablebase("/standard", Tablebase, { fen: toFen(position) });
+  } catch (error) {
+    if (
+      error instanceof LichessError &&
+      (error.kind === "not_found" || error.kind === "unexpected")
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
+  const { category, dtm, moves } = table;
   if (category === "unknown") return undefined;
   return {
     source: "endgame tablebase",

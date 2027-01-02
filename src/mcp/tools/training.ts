@@ -109,7 +109,7 @@ const createTrainingStudy = defineTool({
             .array(z.string())
             .min(1)
             .max(MATE_LENGTH)
-            .describe("Moves in SAN, starting and ending with the side to move"),
+            .describe("Moves in SAN or UCI, starting with the side to move"),
           task: z.string().max(1000).optional().describe("Shown before the first move"),
           explanation: z.string().max(2000).optional().describe("Shown once it is solved"),
         }),

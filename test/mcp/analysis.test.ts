@@ -97,6 +97,23 @@ describe("evaluate_position", () => {
     });
   });
 
+  it("falls back to the cloud when the tablebase refuses a position", async () => {
+    const { call } = await connect({
+      routes: {
+        ...nothingOngoing,
+        "GET /standard": () => new Response("bad request", { status: 400 }),
+        "GET /api/cloud-eval": {
+          depth: 20,
+          pvs: [{ moves: "e7e5", cp: 20 }],
+        },
+      },
+    });
+    const evaluation = await call("evaluate_position", {
+      fen: "4k3/6KP/8/8/8/8/7p/8 w - - 0 1",
+    });
+    expect(evaluation.source).toBe("Lichess cloud");
+  });
+
   it("recognises a finished game without asking anyone", async () => {
     const { call, requests } = await connect({});
     const mate = await call("evaluate_position", { moves: ["f3", "e5", "g4", "Qh4#"] });

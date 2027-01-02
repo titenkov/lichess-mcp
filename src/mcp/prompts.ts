@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { PERFS } from "../lichess/game.ts";
 
-const perf = z.string().optional().describe("Time control, e.g. blitz or rapid");
+const perf = z.enum(PERFS.slice(0, 6)).optional().describe("Time control, e.g. blitz or rapid");
 
 /** Ready-made requests, which clients show as slash commands or menu entries. */
 export function registerPrompts(
@@ -28,7 +29,9 @@ export function registerPrompts(
     "review_last_loss",
     "Review my last loss",
     "Find out where your last lost game went wrong",
-    (within) => `Find my most recent lost game${within} on Lichess and analyse it.
+    (
+      within,
+    ) => `Find my most recent lost game${within} on Lichess, looking through enough recent games to find it, and analyse it.
 Tell me in plain words where it was decided, what I overlooked and what I should have played.
 Cover the two or three most important moments only. End with one thing to remember next time.`,
   );

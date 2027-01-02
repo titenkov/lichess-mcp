@@ -66,7 +66,7 @@ const getProfile = defineTool({
     return {
       username: user.username,
       title: user.title,
-      url: `https://lichess.org/@/${user.username}`,
+      url: `https://lichess.org/@/${encodeURIComponent(user.username)}`,
       closed: user.disabled,
       createdAt: isoDate(user.createdAt),
       lastSeenAt: isoDate(user.seenAt),
@@ -116,7 +116,7 @@ const getRatingHistory = defineTool({
   name: "get_rating_history",
   title: "Get rating history",
   description:
-    "Get a player's rating over time in one time control, at most one point per day, oldest first.",
+    "Get a player's rating over time in one time control, at most one point per day, oldest first. Lichess generates it on demand only for authenticated requests, so without a token the points can be empty.",
   access: "read",
   input: z.object({
     username: optionalUsername,
