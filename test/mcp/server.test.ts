@@ -11,7 +11,7 @@ describe("server", () => {
     const writes = tools.filter((tool) => !tool.annotations?.readOnlyHint).map(({ name }) => name);
     expect(writes.sort()).toEqual(WRITES);
     const destructive = tools.filter((tool) => tool.annotations?.destructiveHint);
-    expect(destructive.map(({ name }) => name)).toEqual(["set_following"]);
+    expect(destructive).toEqual([]);
     expect(tools.length).toBeLessThanOrEqual(20);
     // Every tool costs context in every conversation.
     expect(JSON.stringify(tools).length).toBeLessThan(16_000);

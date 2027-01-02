@@ -25,6 +25,12 @@ describe("LichessClient", () => {
     expect(lichess.requests[0]?.headers.has("authorization")).toBe(false);
   });
 
+  it("sends the token to the opening explorer for Lichess games", async () => {
+    const lichess = fakeLichess({ "GET /lichess": { id: "x" } });
+    await new LichessClient({ token: "secret", fetch: lichess.fetch }).explorer("/lichess", User);
+    expect(lichess.requests[0]?.headers.get("authorization")).toBe("Bearer secret");
+  });
+
   it("sends writes as forms", async () => {
     const lichess = fakeLichess({ "POST /api/import": { id: "g" } });
     await new LichessClient({ fetch: lichess.fetch }).post("/api/import", User, { pgn: "1. e4" });
