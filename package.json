@@ -1,6 +1,6 @@
 {
   "name": "@titenkov/lichess-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Talk to your Lichess account from any AI agent: an MCP server for games, analysis and openings",
   "license": "GPL-3.0-or-later",
   "author": "Pavel Titenkov",
