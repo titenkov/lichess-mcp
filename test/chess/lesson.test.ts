@@ -43,4 +43,20 @@ describe("toLessonPgn", () => {
       "Illegal move",
     );
   });
+
+  it("keeps comments from breaking the PGN", () => {
+    const [game] = parsePgn(
+      toLessonPgn([
+        {
+          title: "Mate",
+          fen: SCHOLARS,
+          solution: ["Qxf7#"],
+          task: "Look } now\nline",
+          explanation: "Good } move",
+        },
+      ]),
+    );
+    expect(game?.comments).toEqual(["Look now line"]);
+    expect([...(game?.moves.mainline() ?? [])][0]?.comments).toEqual(["Good move"]);
+  });
 });

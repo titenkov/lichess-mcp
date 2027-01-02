@@ -35,10 +35,12 @@ function toChapter({ title, fen, solution, task, explanation }: Exercise): strin
     node.children.push(child);
     node = child;
   }
-  if (explanation && node instanceof ChildNode) node.data.comments = [explanation];
+  const cleanExplanation = cleanComment(explanation);
+  if (cleanExplanation && node instanceof ChildNode) node.data.comments = [cleanExplanation];
 
   // A line break would end the header.
   const name = title.replace(/\s+/g, " ");
+  const cleanTask = cleanComment(task);
   return makePgn({
     headers: new Map([
       ["Event", name],
@@ -48,7 +50,13 @@ function toChapter({ title, fen, solution, task, explanation }: Exercise): strin
       ["SetUp", "1"],
       ["Orientation", start.turn],
     ]),
-    comments: task ? [task] : [],
+    comments: cleanTask ? [cleanTask] : [],
     moves,
   });
+}
+
+/** A closing brace and line breaks would end or break a PGN comment. */
+function cleanComment(text: string | undefined): string | undefined {
+  const cleaned = text?.replace(/}/g, "").replace(/\s+/g, " ").trim();
+  return cleaned || undefined;
 }

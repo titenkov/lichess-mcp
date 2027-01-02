@@ -165,7 +165,10 @@ async function collect(games: readonly Game[], username: string, engine: Engine 
     const moves = game.moves.split(" ");
     const positions = replay(moves, game.initialFen);
     const available = Date.now() < deadline ? engine : undefined;
-    const evaluated = await evaluateGame(game, positions, available, GAME_TIME_MS);
+    const evaluated = await evaluateGame(game, positions, available, {
+      timeMs: GAME_TIME_MS,
+      deadline,
+    });
     if (!evaluated) continue;
 
     reviewed.push(game);
@@ -214,10 +217,8 @@ function toExercise(mistake: FoundMistake) {
   const { game, side, position, before, after } = mistake;
   const line = before.bestLine ?? [];
   const isMate = line.slice(0, MATE_LENGTH).some((move) => move.endsWith("#"));
-  // Lichess counts plies from move 1, wherever the game started.
-  const lichessPly = (position.fullmoves - 1) * 2 + (position.turn === "white" ? 0 : 1);
   return {
-    game: `${gameUrl(game.id)}/${side}#${lichessPly}`,
+    game: `${gameUrl(game.id)}/${side}#${mistake.ply}`,
     opponent: describePlayer(game.players[side === "white" ? "black" : "white"]),
     fen: toFen(position),
     played: `${moveNumber(position)} ${mistake.played}`,

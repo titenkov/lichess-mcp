@@ -8,26 +8,38 @@ import type { Game } from "../lichess/game.ts";
 const START_SCORE: Score = { cp: 15 };
 const GAME_TIME_MS = 20_000;
 
+interface EvaluateGameOptions {
+  timeMs?: number;
+  /** Stop before starting another position when this time has passed. */
+  deadline?: number;
+}
+
 /** Uses the analysis stored on Lichess or else the engine. Without either there is no result. */
 export async function evaluateGame(
   game: Game,
   positions: readonly Position[],
   engine: Engine | undefined,
-  engineTimeMs = GAME_TIME_MS,
+  options: EvaluateGameOptions = {},
 ): Promise<{ source: string; evaluations: PositionEvaluation[] } | undefined> {
   if (game.analysis?.length) {
     return { source: "Lichess", evaluations: fromStoredAnalysis(game.analysis, positions) };
   }
   if (!engine) return undefined;
 
-  const timeMs = Math.round(Math.min(200, Math.max(50, engineTimeMs / positions.length)));
+  const engineTimeMs = options.timeMs ?? GAME_TIME_MS;
   const evaluations: PositionEvaluation[] = [];
-  for (const position of positions) {
+  for (const [index, position] of positions.entries()) {
     const final = finalScore(position);
     if (final) {
       evaluations.push({ score: final });
       continue;
     }
+    if (options.deadline !== undefined && Date.now() >= options.deadline) return undefined;
+    const positionsLeft = positions.length - index;
+    const timeMs =
+      options.deadline === undefined
+        ? Math.round(Math.min(200, Math.max(10, engineTimeMs / positions.length)))
+        : Math.max(1, Math.min(200, Math.floor((options.deadline - Date.now()) / positionsLeft)));
     const { lines } = await engine.analyse(toFen(position), { timeMs });
     const [best] = lines;
     if (!best) throw new Error(`${engine.name} returned no line for ${toFen(position)}`);

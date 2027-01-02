@@ -38,6 +38,22 @@ describe("find_mistakes", () => {
     expect(found.exercises.every(({ fen }: { fen: string }) => fen.includes(" b "))).toBe(true);
   });
 
+  it("links fromPosition games by the real ply", async () => {
+    const game = {
+      ...analysedGame,
+      id: "frompos01",
+      variant: "fromPosition",
+      initialFen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 20",
+    };
+    const { call } = await connect({ routes: { [GAMES]: () => ndjson(game) } });
+    const found = await call("find_mistakes", { username: "black-player", exercises: 20 });
+    expect(
+      found.exercises.some(
+        ({ game }: { game: string }) => game === "https://lichess.org/frompos01/black#7",
+      ),
+    ).toBe(true);
+  });
+
   it("explains what to do when no game has been analysed", async () => {
     const { call } = await connect({ routes: { [GAMES]: () => ndjson(unanalysed) } });
     await expect(call("find_mistakes", { username: "black-player" })).rejects.toThrow(
