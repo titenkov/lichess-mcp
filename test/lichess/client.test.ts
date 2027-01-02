@@ -76,6 +76,18 @@ describe("LichessClient", () => {
     expect(lichess.requests).toHaveLength(1);
   });
 
+  it("passes on the reason Lichess gives in an error body", async () => {
+    const lichess = fakeLichess({
+      "POST /api/import": () =>
+        Response.json({ error: "PGN contains more than one game" }, { status: 400 }),
+    });
+    const client = new LichessClient({ fetch: lichess.fetch });
+    await expect(client.post("/api/import", User)).rejects.toMatchObject({
+      kind: "unexpected",
+      message: expect.stringContaining("PGN contains more than one game"),
+    });
+  });
+
   it("reports network failures and unexpected payloads as errors", async () => {
     const offline = new LichessClient({ fetch: () => Promise.reject(new TypeError("offline")) });
     await expect(offline.json("/x", User)).rejects.toMatchObject({ kind: "unavailable" });

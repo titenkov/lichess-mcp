@@ -129,8 +129,8 @@ export class LichessClient {
       });
       if (response.status === 429) this.#pausedUntil = this.#now() + RATE_LIMIT_PAUSE_MS;
       if (!response.ok) {
-        await response.body?.cancel();
-        throw errorFromStatus(response.status, this.authenticated);
+        const detail = await readErrorDetail(response);
+        throw errorFromStatus(response.status, this.authenticated, detail);
       }
       return await read(response);
     } catch (error) {
@@ -139,6 +139,30 @@ export class LichessClient {
         cause: error,
       });
     }
+  }
+}
+
+async function readErrorDetail(response: Response): Promise<string | undefined> {
+  try {
+    const text = (await response.text()).trim();
+    if (!text || text.startsWith("<")) return undefined;
+    let message = text;
+    try {
+      const body: unknown = JSON.parse(text);
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error" in body &&
+        typeof body.error === "string"
+      ) {
+        message = body.error;
+      }
+    } catch {
+      // Plain text errors are already useful.
+    }
+    return message.replace(/\s+/g, " ").trim().slice(0, 300) || undefined;
+  } catch {
+    return undefined;
   }
 }
 
