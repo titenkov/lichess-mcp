@@ -188,6 +188,8 @@ Clients that support MCP prompts offer these as commands. In Claude Code, type `
 | **Puzzles**                |                                                                    |
 | `get_puzzle`               | A puzzle to solve, with the solution hidden until revealed         |
 | `get_puzzle_dashboard`     | Your puzzle results and themes over recent days                    |
+| **Players**                |                                                                    |
+| `get_crosstable`           | Head-to-head games and score between two players                   |
 
 ✏️ changes something on Lichess. The hosted server offers these tools only if you allow it when you connect. The local one offers them when it has a token.
 
