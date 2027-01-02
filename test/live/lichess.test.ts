@@ -77,8 +77,6 @@ describe.skipIf(!token)("the connected account", () => {
   it("answers the read-only tools", async () => {
     await call("get_profile");
     await call("list_ongoing_games");
-    await call("list_following");
-    await call("get_player_notes", { username: PLAYER });
     await call("explore_openings", { database: "lichess", speeds: ["blitz"] });
   });
 });

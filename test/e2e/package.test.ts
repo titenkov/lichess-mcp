@@ -54,7 +54,7 @@ describe("with a token", () => {
 
   it("uses the account and offers the tools that write", async () => {
     const { tools } = await server.client.listTools();
-    assert.ok(tools.some((tool) => tool.name === "set_following"));
+    assert.ok(tools.some((tool) => tool.name === "create_training_study"));
     assert.equal((await server.call("get_profile")).username, "Ann");
   });
 

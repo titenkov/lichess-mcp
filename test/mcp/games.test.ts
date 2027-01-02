@@ -98,13 +98,6 @@ it("list_ongoing_games lists the account's games", async () => {
   expect(games[0]).toMatchObject({ id: "abcdefgh", opponent: "Bob", isMyTurn: true });
 });
 
-it("import_game posts the PGN", async () => {
-  const imported = { id: "abcdefgh", url: "https://lichess.org/abcdefgh" };
-  const { call, requests } = await connect({ routes: { "POST /api/import": imported } });
-  expect(await call("import_game", { pgn: "1. e4 e5" })).toEqual(imported);
-  expect(requests[0]?.body).toBe("pgn=1.+e4+e5");
-});
-
 it.each([
   ["abcdefgh", "abcdefgh"],
   ["abcdefghIJKL", "abcdefgh"],

@@ -119,18 +119,7 @@ const listOngoingGames = defineTool({
   },
 });
 
-const importGame = defineTool({
-  name: "import_game",
-  title: "Import game",
-  description:
-    "Import a game from PGN into Lichess and get its link. Imported games can be opened by anyone who has the link.",
-  access: "write",
-  input: z.object({ pgn: z.string().min(1).describe("PGN of a single game") }),
-  run: ({ pgn }, { lichess }) =>
-    lichess.post("/api/import", z.object({ id: z.string(), url: z.string() }), { pgn }),
-});
-
-export const gameTools = [listGames, getGame, listOngoingGames, importGame];
+export const gameTools = [listGames, getGame, listOngoingGames];
 
 function outcome(game: Game, side: "white" | "black"): string {
   if (isOngoing(game)) return "ongoing";

@@ -64,11 +64,11 @@ describe("discovery", () => {
 describe("login", () => {
   it("ends with a client that can read the account", async () => {
     const { accessToken, lichessScopes } = await connect({ write: false });
-    expect(lichessScopes).toBe("study:read follow:read");
+    expect(lichessScopes).toBe("study:read");
 
     const names = await listTools(accessToken);
     expect(names).toContain("list_games");
-    expect(names).not.toContain("set_following");
+    expect(names).not.toContain("create_training_study");
 
     const result = await rpc(accessToken, "tools/call", { name: "get_profile", arguments: {} });
     expect(JSON.parse(result.content[0].text)).toMatchObject({ username: "Ann" });
@@ -77,8 +77,8 @@ describe("login", () => {
 
   it("offers the writing tools only when the user ticked the box", async () => {
     const { accessToken, lichessScopes } = await connect({ write: true });
-    expect(lichessScopes).toBe("study:read follow:read follow:write note:write study:write");
-    expect(await listTools(accessToken)).toContain("set_following");
+    expect(lichessScopes).toBe("study:read study:write");
+    expect(await listTools(accessToken)).toContain("create_training_study");
   });
 
   it("says where access goes and warns only about apps on the user's computer", async () => {
