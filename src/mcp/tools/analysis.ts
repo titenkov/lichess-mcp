@@ -109,29 +109,38 @@ const evaluatePosition = defineTool({
   },
 });
 
+const ExplorerDate = z
+  .string()
+  .regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/)
+  .describe("A month as YYYY-MM or a year as YYYY");
+
 const exploreOpenings = defineTool({
   name: "explore_openings",
   title: "Explore openings",
   description:
-    "See which moves were played in a position and how they scored, among master games or all rated Lichess games.",
+    "See which moves were played in a position and how they scored, among master games or all rated Lichess games, optionally within a date range.",
   access: "read",
   input: z.object({
     ...positionInput,
     database: z.enum(["masters", "lichess"]).default("masters"),
     speeds: z
       .array(z.enum(["ultraBullet", "bullet", "blitz", "rapid", "classical", "correspondence"]))
+      .min(1)
       .optional()
       .describe("Only for the lichess database"),
     ratings: z
       .array(z.enum(["0", "1000", "1200", "1400", "1600", "1800", "2000", "2200", "2500"]))
+      .min(1)
       .optional()
       .describe("Rating groups by lower bound. Only for the lichess database"),
+    since: ExplorerDate.optional().describe("Only games from this month or later"),
+    until: ExplorerDate.optional().describe("Only games from this month or earlier"),
   }),
-  async run({ fen, moves, database, speeds, ratings }, context) {
+  async run({ fen, moves, database, speeds, ratings, since, until }, context) {
     const position = createPosition(fen, moves);
     await refuseOngoing(position, context);
 
-    const query = { fen: toFen(position), moves: 12, topGames: 0 };
+    const query = { fen: toFen(position), moves: 12, topGames: 0, since, until };
     const explored = await context.lichess.explorer(
       `/${database}`,
       Explorer,

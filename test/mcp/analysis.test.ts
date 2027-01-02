@@ -159,6 +159,8 @@ it("explore_openings turns counts into percentages", async () => {
   const explored = await call("explore_openings", {
     database: "lichess",
     speeds: ["blitz", "rapid"],
+    since: "2024-01",
+    until: "2024",
   });
   expect(explored).toEqual({
     fen: START,
@@ -170,7 +172,16 @@ it("explore_openings turns counts into percentages", async () => {
       { move: "e4", games: 3, whiteWins: 33.3, draws: 33.3, blackWins: 33.3, averageRating: 1800 },
     ],
   });
-  expect(requests.at(-1)?.url.searchParams.get("speeds")).toBe("blitz,rapid");
+  const params = requests.at(-1)?.url.searchParams;
+  expect(params?.get("speeds")).toBe("blitz,rapid");
+  expect(params?.get("since")).toBe("2024-01");
+  expect(params?.get("until")).toBe("2024");
+});
+
+it("explore_openings rejects an invalid date", async () => {
+  const { call, requests } = await connect({});
+  await expect(call("explore_openings", { since: "2024-13" })).rejects.toThrow();
+  expect(requests).toHaveLength(0);
 });
 
 describe("analyze_game", () => {
