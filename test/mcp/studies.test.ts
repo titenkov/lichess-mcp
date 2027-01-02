@@ -19,6 +19,27 @@ it("list_studies links to every study", async () => {
   ]);
 });
 
+it("list_studies can list studies the connected account contributes to", async () => {
+  const { call, requests } = await connect({
+    routes: {
+      "GET /api/account": { username: "Ann" },
+      "GET /api/study/member": ndjson({ id: "ijklmnop", name: "Shared", updatedAt: 0 }),
+    },
+  });
+  const { username, studies } = await call("list_studies", { role: "contributing" });
+  expect(username).toBe("Ann");
+  expect(studies[0]).toMatchObject({ id: "ijklmnop", name: "Shared" });
+  expect(requests.at(-1)?.url.pathname).toBe("/api/study/member");
+});
+
+it("list_studies rejects contributing studies for another player", async () => {
+  const { call, requests } = await connect({});
+  await expect(call("list_studies", { username: "Bob", role: "contributing" })).rejects.toThrow(
+    "connected account",
+  );
+  expect(requests).toHaveLength(0);
+});
+
 it.each([
   ["abcdefgh", "/api/study/abcdefgh.pgn"],
   ["https://lichess.org/study/abcdefgh/ijklmnop#5", "/api/study/abcdefgh/ijklmnop.pgn"],

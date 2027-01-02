@@ -183,7 +183,7 @@ Clients that support MCP prompts offer these as commands. In Claude Code, type `
 | `find_mistakes`            | Patterns in your mistakes and the costliest ones as exercises      |
 | `create_training_study` ✏️ | Exercises saved as an interactive Lichess study                    |
 | **Studies**                |                                                                    |
-| `list_studies`             | A player's studies                                                 |
+| `list_studies`             | A player's studies or ones you contribute to                       |
 | `get_study`                | A study or chapter as PGN                                          |
 | **Puzzles**                |                                                                    |
 | `get_puzzle`               | A puzzle to solve, with the solution hidden until revealed         |

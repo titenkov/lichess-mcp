@@ -26,15 +26,25 @@ const listStudies = defineTool({
   name: "list_studies",
   title: "List studies",
   description:
-    "List a player's studies. Private and unlisted ones are only included for the connected account.",
+    "List a player's studies or the studies the connected account contributes to. Private and unlisted ones are only included for the connected account.",
   access: "read",
   input: z.object({
     username: optionalUsername,
     max: z.int().min(1).max(200).default(50),
+    role: z
+      .enum(["owned", "contributing"])
+      .default("owned")
+      .describe("owned: studies the player owns; contributing: studies you contribute to"),
   }),
-  async run({ username, max }, context) {
+  async run({ username, max, role }, context) {
+    if (role === "contributing" && username !== undefined) {
+      throw new ToolError(
+        "Contributing studies are only available for the connected account. Leave out username.",
+      );
+    }
     const name = await resolveUsername(username, context);
-    const studies = await context.lichess.ndjson(path`/api/study/by/${name}`, Study, max);
+    const endpoint = role === "contributing" ? "/api/study/member" : path`/api/study/by/${name}`;
+    const studies = await context.lichess.ndjson(endpoint, Study, max);
     return {
       username: name,
       studies: studies.map(({ id, name, updatedAt }) => ({
