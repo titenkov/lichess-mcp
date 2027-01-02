@@ -64,7 +64,7 @@ describe("discovery", () => {
 describe("login", () => {
   it("ends with a client that can read the account", async () => {
     const { accessToken, lichessScopes } = await connect({ write: false });
-    expect(lichessScopes).toBe("study:read");
+    expect(lichessScopes).toBe("study:read puzzle:read");
 
     const names = await listTools(accessToken);
     expect(names).toContain("list_games");
@@ -77,7 +77,7 @@ describe("login", () => {
 
   it("offers the writing tools only when the user ticked the box", async () => {
     const { accessToken, lichessScopes } = await connect({ write: true });
-    expect(lichessScopes).toBe("study:read study:write");
+    expect(lichessScopes).toBe("study:read puzzle:read study:write");
     expect(await listTools(accessToken)).toContain("create_training_study");
   });
 

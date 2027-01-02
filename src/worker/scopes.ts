@@ -3,7 +3,7 @@ export const WRITE = "lichess:write";
 
 /** The least Lichess has to grant for the tools behind each of our scopes. */
 const LICHESS_SCOPES: Record<string, readonly string[]> = {
-  [READ]: ["study:read"],
+  [READ]: ["study:read", "puzzle:read"],
   [WRITE]: ["study:write"],
 };
 

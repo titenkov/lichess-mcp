@@ -82,11 +82,11 @@ Most clients take a JSON entry like this one. In Cursor it goes into `~/.cursor/
 
 The local version includes Stockfish 19.
 
-**Claude Desktop:** download [lichess-mcp.mcpb](https://github.com/titenkov/lichess-mcp/releases/latest/download/lichess-mcp.mcpb), open it and paste a [Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=study:write&description=lichess-mcp).
+**Claude Desktop:** download [lichess-mcp.mcpb](https://github.com/titenkov/lichess-mcp/releases/latest/download/lichess-mcp.mcpb), open it and paste a [Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write&description=lichess-mcp).
 
 **Every other client** runs the npm package, which needs Node.js 22 or newer:
 
-1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the `write` one if you only want to read. Without a token you can still look up public data, except for opening statistics from Lichess games. Those from master games work.
+1. [Create a Lichess token](https://lichess.org/account/oauth/token/create?scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write&description=lichess-mcp). The link selects the permissions for you. Untick the `write` one if you only want to read. Without a token you can still look up public data, except for opening statistics from Lichess games. Those from master games work.
 2. Add the server to your client with the token in place of `lip_...`:
 
 <details open>
@@ -185,6 +185,9 @@ Clients that support MCP prompts offer these as commands. In Claude Code, type `
 | **Studies**                |                                                                    |
 | `list_studies`             | A player's studies                                                 |
 | `get_study`                | A study or chapter as PGN                                          |
+| **Puzzles**                |                                                                    |
+| `get_puzzle`               | A puzzle to solve, with the solution hidden until revealed         |
+| `get_puzzle_dashboard`     | Your puzzle results and themes over recent days                    |
 
 ✏️ changes something on Lichess. The hosted server offers these tools only if you allow it when you connect. The local one offers them when it has a token.
 
