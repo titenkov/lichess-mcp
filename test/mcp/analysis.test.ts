@@ -198,9 +198,12 @@ describe("analyze_game", () => {
     });
   });
 
-  it("evaluates every position itself when Lichess has no analysis", async () => {
+  it.each([
+    ["missing", undefined],
+    ["empty", []],
+  ])("evaluates every position itself when Lichess analysis is %s", async (_, analysis) => {
     const engine = fakeEngine();
-    const game = { ...analysedGame, analysis: undefined, moves: "f3 e5 g4 Qh4#" };
+    const game = { ...analysedGame, analysis, moves: "f3 e5 g4 Qh4#" };
     const { call } = await connect({ engine, routes: { "GET /game/export/abcdefgh": game } });
     const review = await call("analyze_game", { game: "abcdefgh" });
     expect(review.source).toBe("Fake engine");

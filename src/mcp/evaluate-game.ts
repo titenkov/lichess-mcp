@@ -15,7 +15,7 @@ export async function evaluateGame(
   engine: Engine | undefined,
   engineTimeMs = GAME_TIME_MS,
 ): Promise<{ source: string; evaluations: PositionEvaluation[] } | undefined> {
-  if (game.analysis) {
+  if (game.analysis?.length) {
     return { source: "Lichess", evaluations: fromStoredAnalysis(game.analysis, positions) };
   }
   if (!engine) return undefined;
