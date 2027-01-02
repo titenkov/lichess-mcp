@@ -30,7 +30,7 @@ devDependencies:
     version: 1.5.0
   '@cloudflare/workers-types':
     specifier: ^5.20261217.1
-    version: 5.20261217.1
+    version: 5.20261223.1
   '@modelcontextprotocol/client':
     specifier: ^2.6.0
     version: 2.6.0
@@ -45,7 +45,7 @@ devDependencies:
     version: 19.0.2
   tsdown:
     specifier: ^0.23.12
-    version: 0.23.12(typescript@7.1.2)
+    version: 0.23.13(typescript@7.1.2)
   typescript:
     specifier: ^7.1.2
     version: 7.1.2
@@ -304,6 +304,10 @@ packages:
 
   /@cloudflare/workers-types@5.20261217.1:
     resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
+    dev: true
+
+  /@cloudflare/workers-types@5.20261223.1:
+    resolution: {integrity: sha512-PEjuRkN/BvRDV2Wi56s2LQLjmQplNfApEa9eA27NLV+Nk5NGjSpoharpasnc16Dxs7TesTsu+fsN3FOqXdGiHA==}
     dev: true
 
   /@cloudflare/workers-utils@0.67.1(vitest@5.1.2):
@@ -2309,14 +2313,14 @@ packages:
       os-tmpdir: 1.0.2
     dev: true
 
-  /tsdown@0.23.12(typescript@7.1.2):
-    resolution: {integrity: sha512-WTzOcIIaQJtrJEgclNUz9pIzBrUZOtb5qjX+0cK+WibMETdwd5GybihvTJkWpqRwtRYB1E6vBs8jCCowKCMCIQ==}
+  /tsdown@0.23.13(typescript@7.1.2):
+    resolution: {integrity: sha512-7xwZtXbEtvHYRJw72asmg1y3Z4Yv+4g6j6ASt4lfudkyHYOBAXno7AgXxVZZtDV1VP2AesKEKpBsi3UE3rUgrg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.12
-      '@tsdown/exe': 0.23.12
+      '@tsdown/css': 0.23.13
+      '@tsdown/exe': 0.23.13
       '@vitejs/devtools': '*'
       publint: ^0.3.8
       tsx: '*'
